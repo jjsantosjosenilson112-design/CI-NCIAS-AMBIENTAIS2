@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoQuiz - Economia Circular e Óleo de Cozinha</title>
+    
+    <!-- Configuração PWA -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRWNvUXVpeiIsInNob3J0X25hbWUiOiJFY29RdWl6Iiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiNlOGY1ZTkiLCJ0aGVtZV9jb2xvciI6IiMxYjVlMjAiLCJpY29ucyI6W3sic3JjIjoiaHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3R3ZW1vamkvdHdlbW9qaUAyLjAvYXNzZXRzLzFmbjFmLmpwZWciLCJzaXplcyI6IjEyOHgxMjgiLCJ0eXBlIjoiaW1hZ2UvanBlZyJ9XX0=">
+    <meta name="theme-color" content="#1b5e20">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        /* ========== ESTILOS GLOBAIS ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ========== CONTAINER PRINCIPAL ========== */
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        /* ========== CABEÇALHO ========== */
+        header {
+            margin-bottom: 20px;
+        }
+
+        .institution-tag {
+            font-size: 0.8rem;
+            margin: 0;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            color: #1b5e20;
+            font-size: 24px;
+            margin: 10px 0;
+            line-height: 1.3;
+        }
+
+        /* ========== TELA DE BLOQUEIO ========== */
+        #lock-screen {
+            padding: 20px 0;
+        }
+
+        .lock-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .alert-text {
+            color: #555;
+            line-height: 1.5;
+            margin: 15px 0;
+        }
+
+        .last-score-display {
+            background: #f1f8e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+        }
+
+        #timer {
+            font-weight: bold;
+            color: #c62828;
+            font-size: 1.8rem;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* ========== QUIZ ========== */
+        #progress {
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        #question-text {
+            min-height: 60px;
+            font-size: 1.1rem;
+            color: #1b5e20;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* ========== BOTÕES DE RESPOSTA ========== */
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid #a5d6a7;
+            border-radius: 8px;
+            background: white;
+            color: #2e7d32;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+        }
+
+        .option-btn:hover {
+            background: #c8e6c9;
+            border-color: #2e7d32;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .option-letter {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: #e8f5e9;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 10px;
+            font-size: 0.85rem;
+            color: #1b5e20;
+        }
+
+        /* ========== TELA DE RESULTADO ========== */
+        #result-screen {
+            padding: 20px 0;
+        }
+
+        .score-circle {
+            font-size: 60px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #1b5e20;
+            background: #f1f8e9;
+            width: 120px;
+            height: 120px;
+            line-height: 110px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 5px solid #4caf50;
+        }
+
+        .score-message {
+            font-size: 1.1rem;
+            color: #555;
+            margin: 15px 0;
+        }
+
+        .score-detail {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .restart-hint {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3e0;
+            border-radius: 8px;
+            color: #e65100;
+            font-size: 0.9rem;
+        }
+
+        /* ========== INDICADOR OFFLINE ========== */
+        #offline-indicator {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #ff9800;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        #offline-indicator.visible {
+            display: block;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* ========== BOTÃO INSTALAR ========== */
+        #install-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1b5e20;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+        }
+
+        #install-btn.visible {
+            display: block;
+        }
+
+        /* ========== UTILITÁRIOS ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #eee;
+            margin: 20px 0;
+        }
+
+        /* ========== ANIMAÇÕES ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ========== RESPONSIVO ========== */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .option-btn {
+                font-size: 14px;
+                padding: 12px;
+            }
+            
+            .score-circle {
+                width: 100px;
+                height: 100px;
+                line-height: 90px;
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Indicador de modo offline -->
+    <div id="offline-indicator">📴 Modo Offline</div>
+
+    <!-- Botão de instalação -->
+    <button id="install-btn" onclick="installApp()">📲 Instalar EcoQuiz</button>
+
+    <div class="container">
+        <!-- ===== TELA DE BLOQUEIO (cooldown) ===== -->
+        <div id="lock-screen" class="hidden">
+            <div class="lock-icon">🔒</div>
+            <h1>Acesso Restrito</h1>
+            <p class="alert-text">Você já completou o desafio ambiental recentemente.</p>
+            
+            <div class="last-score-display">
+                <p>Sua última pontuação:</p>
+                <p style="font-size: 1.5rem; color: #1b5e20; margin-top: 5px;">
+                    <strong><span id="last-score">0</span> / 10</strong>
+                </p>
+            </div>
+            
+            <hr>
+            
+            <p class="timer-label">Nova tentativa disponível em:</p>
+            <div id="timer">--:--</div>
+        </div>
+
+        <!-- ===== TELA DO QUIZ ===== -->
+        <div id="quiz-container">
+            <header>
+                <p class="institution-tag">UFOPA - Ciências Ambientais</p>
+                <h1>Quiz: Óleo & Economia Circular</h1>
+                <div id="progress">Carregando...</div>
+            </header>
+            
+            <div id="question-box" class="fade-in">
+                <h2 id="question-text">Aguarde...</h2>
+                <div id="options-container"></div>
+            </div>
+        </div>
+
+        <!-- ===== TELA DE RESULTADO ===== -->
+        <div id="result-screen" class="hidden">
+            <h1>🎉 Fim da Jornada!</h1>
+            <p class="score-message">Sua consciência ambiental rendeu:</p>
+            
+            <div class="score-circle">
+                <span id="final-score">0</span>
+            </div>
+            
+            <p class="score-detail"><strong>Pontos de 10 possíveis.</strong></p>
+            <p class="alert-text">Obrigado por participar! Seu resultado foi salvo.</p>
+            
+            <div class="restart-hint">
+                ⏱️ Você poderá tentar novamente em <strong>7 minutos</strong>.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========== SERVICE WORKER (OFFLINE) ========== */
+        const CACHE_NAME = 'ecoquiz-v1';
+        const ASSETS_TO_CACHE = [
+            '/',
+            window.location.pathname
+        ];
+
+        // Registra o Service Worker
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'ecoquiz-v1';
+                const ASSETS_TO_CACHE = [
+                    self.location.pathname,
+                    self.location.href
+                ];
+
+                self.addEventListener('install', (event) => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => {
+                            return cache.addAll(ASSETS_TO_CACHE);
+                        })
+                    );
+                    self.skipWaiting();
+                });
+
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(
+                        caches.keys().then((cacheNames) => {
+                            return Promise.all(
+                                cacheNames.map((cacheName) => {
+                                    if (cacheName !== CACHE_NAME) {
+                                        return caches.delete(cacheName);
+                                    }
+                                })
+                            );
+                        })
+                    );
+                    self.clients.claim();
+                });
+
+                self.addEventListener('fetch', (event) => {
+                    event.respondWith(
+                        caches.match(event.request).then((cachedResponse) => {
+                            if (cachedResponse) {
+                                return cachedResponse;
+                            }
+                            return fetch(event.request).catch(() => {
+                                // Se falhar a rede, tenta retornar do cache
+                                return caches.match(event.request);
+                            });
+                        })
+                    );
+                });
+            `;
+
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+
+            navigator.serviceWorker.register(swUrl)
+                .then((registration) => {
+                    console.log('Service Worker registrado:', registration);
+                })
+                .catch((error) => {
+                    console.log('Falha ao registrar Service Worker:', error);
+                });
+        }
+
+        /* ========== INDICADOR OFFLINE ========== */
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offline-indicator');
+            if (!navigator.onLine) {
+                indicator.classList.add('visible');
+            } else {
+                indicator.classList.remove('visible');
+            }
+        }
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        updateOnlineStatus();
+
+        /* ========== INSTALAÇÃO DO APP ========== */
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('install-btn').classList.add('visible');
+        });
+
+        function installApp() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('Usuário instalou o app');
+                }
+                deferredPrompt = null;
+                document.getElementById('install-btn').classList.remove('visible');
+            });
+        }
+
+        // Esconde botão se já estiver instalado
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            document.getElementById('install-btn').style.display = 'none';
+        }
+
+        /* ========== BANCO DE PERGUNTAS ========== */
+        const questionsData = [
+            {
+                q: "Qual modelo busca reduzir desperdícios e aproveitar melhor os recursos?",
+                a: [
+                    { text: "Economia de Escala", correct: false },
+                    { text: "Economia Circular", correct: true },
+                    { text: "Economia Linear", correct: false },
+                    { text: "Economia Extrativista", correct: false }
+                ]
+            },
+            {
+                q: "Na Economia Linear, qual é o ciclo comum dos produtos?",
+                a: [
+                    { text: "Reciclagem e regeneração", correct: false },
+                    { text: "Reuso e compostagem", correct: false },
+                    { text: "Extração, processamento e descarte", correct: true },
+                    { text: "Venda e coleta seletiva", correct: false }
+                ]
+            },
+            {
+                q: "O descarte inadequado de óleo na pia gera qual problema imediato?",
+                a: [
+                    { text: "Melhoria da vazão da água", correct: false },
+                    { text: "Entupimento e danos na rede de esgoto", correct: true },
+                    { text: "Limpeza química dos canos", correct: false },
+                    { text: "Produção de energia solar", correct: false }
+                ]
+            },
+            {
+                q: "O óleo que atinge o solo causa qual impacto ambiental?",
+                a: [
+                    { text: "Atua como fertilizante natural", correct: false },
+                    { text: "Acelera o crescimento das plantas", correct: false },
+                    { text: "Impede a passagem de ar e água", correct: true },
+                    { text: "Filtra metais pesados", correct: false }
+                ]
+            },
+            {
+                q: "Qual a porcentagem de aumento no custo do tratamento de esgoto devido ao óleo?",
+                a: [
+                    { text: "Apenas 5%", correct: false },
+                    { text: "Até 45%", correct: true },
+                    { text: "Cerca de 20%", correct: false },
+                    { text: "Mais de 90%", correct: false }
+                ]
+            },
+            {
+                q: "O que o óleo usado pode se tornar na Economia Circular?",
+                a: [
+                    { text: "Biodiesel e Sabão", correct: true },
+                    { text: "Somente fumaça", correct: false },
+                    { text: "Plástico virgem", correct: false },
+                    { text: "Água potável", correct: false }
+                ]
+            },
+            {
+                q: "Qual é o procedimento correto inicial para descartar o óleo?",
+                a: [
+                    { text: "Misturar com detergente", correct: false },
+                    { text: "Jogar no ralo com água quente", correct: false },
+                    { text: "Deixar o óleo esfriar", correct: true },
+                    { text: "Despejar diretamente no lixo", correct: false }
+                ]
+            },
+            {
+                q: "Onde o óleo deve ser armazenado após o uso?",
+                a: [
+                    { text: "Na própria frigideira", correct: false },
+                    { text: "Em sacos de lixo abertos", correct: false },
+                    { text: "Em um recipiente (garrafa PET)", correct: true },
+                    { text: "No congelador", correct: false }
+                ]
+            },
+            {
+                q: "A economia circular preza pela gestão de recursos...",
+                a: [
+                    { text: "Infinitos para consumo livre", correct: false },
+                    { text: "Finitos para recuperar seus valores", correct: true },
+                    { text: "Naturais apenas para exportação", correct: false },
+                    { text: "Sintéticos sem reciclagem", correct: false }
+                ]
+            },
+            {
+                q: "A contaminação por óleo pode atingir fontes de águas...",
+                a: [
+                    { text: "Apenas superficiais", correct: false },
+                    { text: "Somente em oceanos", correct: false },
+                    { text: "Subterrâneas (lençóis freáticos)", correct: true },
+                    { text: "Nenhuma das anteriores", correct: false }
+                ]
+            }
+        ];
+
+        /* ========== VARIÁVEIS DE ESTADO ========== */
+        let currentQuestionIndex = 0;
+        let userScore = 0;
+        let shuffledQuestions = [];
+        const TOTAL_QUESTIONS = 10;
+        const COOLDOWN_MINUTES = 7;
+        const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
+
+        /* ========== GERADOR DE SEED POR USUÁRIO ========== */
+        function getUserSeed() {
+            let userId = localStorage.getItem('ecoQuizUserId');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+                localStorage.setItem('ecoQuizUserId', userId);
+            }
+            let hash = 0;
+            for (let i = 0; i < userId.length; i++) {
+                const char = userId.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash);
+        }
+
+        /* ========== EMBARALHAMENTO COM SEED ========== */
+        function seededShuffle(array, seed) {
+            const result = [...array];
+            let currentSeed = seed;
+            
+            function random() {
+                const x = Math.sin(currentSeed++) * 10000;
+                return x - Math.floor(x);
+            }
+            
+            for (let i = result.length - 1; i > 0; i--) {
+                const j = Math.floor(random() * (i + 1));
+                [result[i], result[j]] = [result[j], result[i]];
+            }
+            return result;
+        }
+
+        /* ========== EMBARALHAR ALTERNATIVAS ========== */
+        function shuffleOptions(question, seed) {
+            const shuffledOptions = seededShuffle([...question.a], seed);
+            const correctIndex = shuffledOptions.findIndex(opt => opt.correct);
+            return {
+                q: question.q,
+                options: shuffledOptions.map(opt => opt.text),
+                correctIndex: correctIndex
+            };
+        }
+
+        /* ========== INICIALIZAÇÃO ========== */
+        function init() {
+            const lastAttemptTime = localStorage.getItem('ecoQuizTime');
+            const now = new Date().getTime();
+
+            if (lastAttemptTime && (now - parseInt(lastAttemptTime)) < COOLDOWN_MS) {
+                showLockScreen(parseInt(lastAttemptTime));
+            } else {
+                if (lastAttemptTime) {
+                    localStorage.removeItem('ecoQuizTime');
+                }
+                startQuiz();
+            }
+        }
+
+        /* ========== INICIAR QUIZ ========== */
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userScore = 0;
+            
+            const userSeed = getUserSeed();
+            const shuffledOrder = seededShuffle([...questionsData], userSeed);
+            
+            shuffledQuestions = shuffledOrder.slice(0, TOTAL_QUESTIONS).map((q, index) => {
+                return shuffleOptions(q, userSeed + index * 1000);
+            });
+            
+            showQuestion();
+        }
+
+        /* ========== EXIBIR PERGUNTA ========== */
+        function showQuestion() {
+            const q = shuffledQuestions[currentQuestionIndex];
+            
+            document.getElementById('progress').textContent = 
+                `Pergunta ${currentQuestionIndex + 1} de ${TOTAL_QUESTIONS}`;
+            
+            document.getElementById('question-text').textContent = q.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            
+            q.options.forEach((optText, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn fade-in';
+                btn.innerHTML = `
+                    <span class="option-letter">${letters[optIndex]}</span>
+                    ${optText}
+                `;
+                btn.onclick = () => handleAnswer(optIndex);
+                container.appendChild(btn);
+            });
+        }
+
+        /* ========== PROCESSAR RESPOSTA ========== */
+        function handleAnswer(selectedIndex) {
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            
+            if (selectedIndex === currentQuestion.correctIndex) {
+                userScore++;
+            }
+            
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < TOTAL_QUESTIONS) {
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        /* ========== FINALIZAR QUIZ ========== */
+        function finishQuiz() {
+            const now = new Date().getTime();
+            localStorage.setItem('ecoQuizScore', userScore);
+            localStorage.setItem('ecoQuizTime', now);
+            
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = userScore;
+        }
+
+        /* ========== TELA DE BLOQUEIO ========== */
+        function showLockScreen(lastTime) {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('lock-screen').classList.remove('hidden');
+            
+            const lastScore = localStorage.getItem('ecoQuizScore') || 0;
+            document.getElementById('last-score').textContent = lastScore;
+            
+            const timerDisplay = document.getElementById('timer');
+            
+            const interval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = COOLDOWN_MS - (now - lastTime);
+                
+                if (distance <= 0) {
+                    clearInterval(interval);
+                    localStorage.removeItem('ecoQuizTime');
+                    location.reload();
+                    return;
+                }
+                
+                const minutes = Math.floor(distance / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                timerDisplay.textContent = 
+                    `${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+            }, 1000);
+            
+            const now = new Date().getTime();
+            const initialDistance = COOLDOWN_MS - (now - lastTime);
+            const initialMinutes = Math.floor(initialDistance / (1000 * 60));
+            const initialSeconds = Math.floor((initialDistance % (1000 * 60)) / 1000);
+            timerDisplay.textContent = 
+                `${initialMinutes.toString().padStart(2, '0')}m ${initialSeconds.toString().padStart(2, '0')}s`;
+        }
+
+        /* ========== EXECUTAR AO CARREGAR ========== */
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+
+</body>
+</html>
